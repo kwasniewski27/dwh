@@ -11,4 +11,4 @@ for col in standard_stats_reset.columns:
         new_columns.append(col[0])
 standard_stats_reset.columns = new_columns
 
-standard_stats_reset.to_parquet('./data/premier_league.parquet', engine = 'pyarrow', index = False, compression = 'zstd')
+standard_stats_reset.to_parquet('./data/raw/premier_league.parquet', engine = 'pyarrow', index = False, compression = 'zstd')
