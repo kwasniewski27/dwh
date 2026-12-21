@@ -1,6 +1,6 @@
 import pandas as pd
 
-data = pd.read_parquet('./data/premier_league.parquet')
+data = pd.read_parquet('./data/raw/premier_league.parquet')
 print("Players in the whole league: ")
 print(data['league'].value_counts(dropna=False))
 print("Clubs players count: ")
