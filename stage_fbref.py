@@ -36,7 +36,7 @@ drop_cols = {
 }
 overlap = sorted(drop_cols & set(rename_map.keys()))
 if  overlap:
-    raise ValueError(f'There are common items in both sets')
+    raise ValueError(f'There are common items in both sets: {overlap}')
 col_key = rename_map.keys() | drop_cols
 act_cols = set(data.columns)
 missing_cols = sorted(col_key - act_cols)
@@ -46,3 +46,20 @@ if  missing_cols or unexpected_cols:
 data = data.drop(columns=sorted(drop_cols))
 data = data.rename(columns= rename_map, errors= 'raise')
 print(len(data.columns), list(data.columns))
+text = ['league', 'season', 'team', 'player', 'nationality', 'position']
+integers = ['born_year', 'matches_played', 'in_starting_eleven', 'playing_time', 'goals', 'assists', 'goals_plus_assists', 'non_penalty_goals', 'penalty_goals', 'penalty_attempted', 'yellow_cards', 'red_cards']
+fl = ['full_90m']
+data[text] = data[text].astype('string')
+data[integers] = data[integers].astype('Int64')
+data[fl] = data[fl].astype('Float64')
+for col in text:
+    data[col] = data[col].str.replace(r'\s+', ' ', regex=True).str.strip()
+for col in ('player', 'team'):
+    data[col] = data[col].str.normalize('NFC')
+position_split = data['position'].str.split(',', n=1, expand=True)
+data['main_position'] = position_split[0].astype('string').str.strip().str.upper().replace('', pd.NA)
+if len(position_split.columns) > 1:
+    data['alternative_position'] = position_split[1].astype('string').str.strip().str.upper().replace('', pd.NA)
+else:
+    data['alternative_position'] = pd.Series(pd.NA, index= data.index, dtype = 'string')
+print(data.dtypes)
