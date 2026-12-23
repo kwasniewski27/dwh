@@ -46,12 +46,14 @@ if  missing_cols or unexpected_cols:
 data = data.drop(columns=sorted(drop_cols))
 data = data.rename(columns= rename_map, errors= 'raise')
 print(len(data.columns), list(data.columns))
+
 text = ['league', 'season', 'team', 'player', 'nationality', 'position']
 integers = ['born_year', 'matches_played', 'in_starting_eleven', 'playing_time', 'goals', 'assists', 'goals_plus_assists', 'non_penalty_goals', 'penalty_goals', 'penalty_attempted', 'yellow_cards', 'red_cards']
 fl = ['full_90m']
 data[text] = data[text].astype('string')
 data[integers] = data[integers].astype('Int64')
 data[fl] = data[fl].astype('Float64')
+
 for col in text:
     data[col] = data[col].str.replace(r'\s+', ' ', regex=True).str.strip()
 for col in ('player', 'team'):
@@ -62,4 +64,12 @@ if len(position_split.columns) > 1:
     data['alternative_position'] = position_split[1].astype('string').str.strip().str.upper().replace('', pd.NA)
 else:
     data['alternative_position'] = pd.Series(pd.NA, index= data.index, dtype = 'string')
-print(data.dtypes)
+
+if len(data) != raw_row_count:
+    raise ValueError('The number of rows is inaccurate')
+if data.duplicated(subset=['season', 'player', 'team']).any():
+    raise ValueError('There are duplicates in this data')
+
+data['source'] = 'fbref'
+data.to_parquet(path=output_path, compression='zstd', index=False)
+print(f'{len(data)} rows have been cleaned and saved to new file')
