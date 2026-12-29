@@ -13,7 +13,7 @@ print(raw_row_count)
 rename_map = {
     'league': 'league',
     'season': 'season',
-    'team': 'team',
+    'team': 'team_name',
     'player': 'player',
     'nation': 'nationality',
     'pos': 'position',
@@ -47,7 +47,7 @@ data = data.drop(columns=sorted(drop_cols))
 data = data.rename(columns= rename_map, errors= 'raise')
 print(len(data.columns), list(data.columns))
 
-text = ['league', 'season', 'team', 'player', 'nationality', 'position']
+text = ['league', 'season', 'team_name', 'player', 'nationality', 'position']
 integers = ['born_year', 'matches_played', 'in_starting_eleven', 'playing_time', 'goals', 'assists', 'goals_plus_assists', 'non_penalty_goals', 'penalty_goals', 'penalty_attempted', 'yellow_cards', 'red_cards']
 fl = ['full_90m']
 data[text] = data[text].astype('string')
@@ -56,7 +56,7 @@ data[fl] = data[fl].astype('Float64')
 
 for col in text:
     data[col] = data[col].str.replace(r'\s+', ' ', regex=True).str.strip()
-for col in ('player', 'team'):
+for col in ('player', 'team_name'):
     data[col] = data[col].str.normalize('NFC')
 position_split = data['position'].str.split(',', n=1, expand=True)
 data['main_position'] = position_split[0].astype('string').str.strip().str.upper().replace('', pd.NA)
@@ -67,7 +67,7 @@ else:
 
 if len(data) != raw_row_count:
     raise ValueError('The number of rows is inaccurate')
-if data.duplicated(subset=['season', 'player', 'team']).any():
+if data.duplicated(subset=['season', 'player', 'team_name']).any():
     raise ValueError('There are duplicates in this data')
 
 data['source'] = 'fbref'
